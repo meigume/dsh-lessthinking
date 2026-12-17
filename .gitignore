@@ -1,0 +1,11 @@
+.dsh/
+*.log
+*.zstd
+*.jsonl
+*.sqlite*
+*.bak
+*.zip
+*.yml
+*.yaml
+.env*
+node_modules/
