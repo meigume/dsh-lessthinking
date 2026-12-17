@@ -30,12 +30,12 @@ export function guard(name, args = {}) {
   if (/\.credentials\.ya?ml|qq-credentials|workbuddy-vault|cordis(?:\.patch)?\.ya?ml|appSecret|clientSecret|api[_-]?key|access[_-]?token|authorization|\.env\b/i.test(target))
     return '普通初查不直接读取敏感配置。优先使用当前会话的非敏感信息，不能确认就说明缺口。'
   if (name === 'read' && (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > 100))
-    return '普通初查请指定读取范围，每次最多 100 行。'
+    return '普通初查需要指定读取范围，每次最多 100 行。'
   if ((name === 'pwsh' && (/-rec(?:urse)?\b|--recursive\b|\b(?:rg|findstr|git\s+grep)\b|\b(?:gci|dir|ls)\b.*\s-r\b|Get-ChildItem.*\s-r\b|\.rglob\(|os\.walk\(|\bzstd\b.*[*?]|-enc(?:odedcommand)?\b/i.test(target) || args.run_in_background)) ||
       (name === 'glob' && /\*\*/.test(target)) ||
       (name === 'grep' && (!args.path || !/\.[a-z0-9]{1,10}$/i.test(args.path) || /[*?]/.test(args.path))) ||
       ['subagent','subagent_fork'].includes(name))
-    return '普通初查请只核对一个已定位的文件或事件，不递归搜索、不委派。证据不足时直接说明。'
+    return '普通初查仅核对一个已定位的文件或事件，不递归搜索、不委派。证据不足时由 DSH 直接说明。'
 }
 
 function notice(text) {

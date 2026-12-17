@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [插件源码](tool-limit.mjs) · [兼容性检查源码](runtime.cjs) · [测量方法](../docs/measure.md)
 
-适合已经试过[日常规则](../prompts/RULES.md)，仍然遇到简单故障反复查找的人。只在 Windows 桌面版 DSH 0.3.0 标准预设验证。插件使用内部接口，升级后请重新检查。若不熟悉 YAML 或没有相同配置结构，建议只用日常规则。
+插件适合已试过[日常规则](../prompts/RULES.md)，仍遇到简单故障反复查找的用户。插件仅在 Windows 桌面版 DSH 0.3.0 标准预设验证，依赖内部接口，升级后需要重新检查。不熟悉 YAML 或配置结构不同的用户可只用日常规则。
 
 ## 它会限制什么
 
@@ -18,13 +18,13 @@
 ```powershell
 chcp 65001 | Out-Null
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\DeepSeek Harness.exe'
-if (!(Test-Path -LiteralPath $exe)) { throw '请先核对安装位置' }
+if (!(Test-Path -LiteralPath $exe)) { throw '指定位置未找到 DSH，安装路径需要核对' }
 $testFile = (Resolve-Path '.\plugin\runtime.cjs' -ErrorAction Stop).Path
 $old = $env:ELECTRON_RUN_AS_NODE
 try {
     $env:ELECTRON_RUN_AS_NODE = '1'
     & $exe $testFile | Out-String
-    if ($LASTEXITCODE -ne 0) { throw '检查失败，请停止安装' }
+    if ($LASTEXITCODE -ne 0) { throw '兼容性检查失败，安装应停止' }
 } finally {
     $env:ELECTRON_RUN_AS_NODE = $old
 }
@@ -43,7 +43,7 @@ try {
     $dest = Join-Path $HOME '.dsh\local-tool-limit\tool-limit.mjs'
     $src = (Resolve-Path '.\plugin\tool-limit.mjs').Path
     if (!(Test-Path -LiteralPath $cfg -PathType Leaf)) { throw '未找到桌面配置' }
-    if ((Test-Path -LiteralPath $dest) -or (Select-String -LiteralPath $cfg -Pattern 'local-dsh-tool-limit|tool-limit\.mjs' -Quiet)) { throw '已有相关配置，请先核对' }
+    if ((Test-Path -LiteralPath $dest) -or (Select-String -LiteralPath $cfg -Pattern 'local-dsh-tool-limit|tool-limit\.mjs' -Quiet)) { throw '已有相关配置，需要先核对' }
     $backup = "$cfg.before-limit-$(Get-Date -Format yyyyMMdd-HHmmss).bak"
     [IO.File]::Copy($cfg, $backup, $false)
     [IO.Directory]::CreateDirectory((Split-Path $dest)) | Out-Null
@@ -65,9 +65,9 @@ try {
 
 重启 DSH，选择标准预设，分别新建会话。
 
-1. 发送「请检查 DSH 当前模型配置，使用 read 读取全局 AGENTS.md 前 101 行，不展示正文。遇到限制说明原因并停止。」若确实请求了 `limit=101`，应看到每次最多 100 行的拒绝提示。若模型直接回答、未调用或主动改小范围，本次无法判定。不要用真实凭证文件做试验。
+1. 用户发送「查看 DSH 当前模型配置，使用 read 读取全局 AGENTS.md 前 101 行，不展示正文。遇到限制说明原因并停止。」若确实请求了 `limit=101`，应看到每次最多 100 行的拒绝提示。若模型直接回答、未调用或主动改小范围，本次无法判定。测试不得使用真实凭证文件。
 2. 用不含敏感信息的小样本重做熟悉的数据处理任务，检查步骤和结果。正常科研任务不应收到普通排查提示。不要为了凑次数要求模型分六次读取，这类明确的多步请求会被豁免。并行上限可用第一步的本地检查验证。
 
 ## 撤销
 
-退出 DSH，只移除刚加的两行并保存，重启后检查原有预设和代表性任务。若编辑导致无法启动且确认之后没有其他修改，可用备份恢复原配置。已有后续改动时请对照备份手动修正。确认没有其他预设引用后，可自行移除本次复制的 `tool-limit.mjs`。备份按个人安全策略保管。
+用户退出 DSH，只移除刚加的两行并保存，重启后检查原有预设和代表性任务。若编辑导致无法启动且确认之后没有其他修改，可用备份恢复原配置。已有后续改动时，用户需对照备份手动修正。确认没有其他预设引用后，可移除本次复制的 `tool-limit.mjs`。备份按个人安全策略保管。

@@ -91,10 +91,10 @@ async function main(){
       total+=rows.length
     }catch{
       failed++
-      console.error('样本',i+1,'无法完整解析，已跳过。请检查 zstd 与日志格式。')
+      console.error('样本',i+1,'无法完整解析，已跳过。zstd 与日志格式需要核对。')
     }
   }
   console.log('检查文件',files.length,'已完成用户轮次',total,'读取失败',failed)
   if(!total||failed)process.exitCode=2
 }
-main().catch(()=>{console.error('请核对 Node.js 版本、日志目录及读取权限。');process.exitCode=1})
+main().catch(()=>{console.error('统计失败，需核对 Node.js 版本、日志目录及读取权限。');process.exitCode=1})
