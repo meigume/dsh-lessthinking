@@ -9,3 +9,4 @@
 *.yaml
 .env*
 node_modules/
+.lab/
